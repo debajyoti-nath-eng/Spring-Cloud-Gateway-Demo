@@ -88,6 +88,9 @@ mvn test
 
 The gateway tests verify route destinations and path predicates. The items and
 orders tests verify list, lookup, and not-found behavior with Spring MockMvc.
+Cucumber/REST Assured integration scenarios also exercise each service through
+its embedded HTTP server on a random port, covering list, lookup, and not-found
+responses.
 The test suite also demonstrates Mockito static mocking and PowerMock's JUnit 4
 runner for application startup delegation. PowerMock is used only in the items
 service test; new tests should prefer Mockito.
@@ -95,6 +98,24 @@ service test; new tests should prefer Mockito.
 Run `mvn verify` to execute tests and generate JaCoCo coverage reports under
 each module's `target/site/jacoco/` directory. Open
 `target/site/jacoco/index.html` in a module directory to view its report.
+
+## API performance test
+
+The JMeter plan in `performance/api-performance.jmx` exercises the four
+read-only items and orders routes through the gateway. Install Apache JMeter
+5.6.3 or newer and set `JMETER_HOME` to its installation directory (or add
+JMeter's `bin` directory to `PATH`). Start the items service, orders service,
+and gateway, then run from the repository root in PowerShell:
+
+```powershell
+.\performance\run-jmeter.ps1 -Threads 20 -RampUpSeconds 10 -DurationSeconds 60
+```
+
+The runner checks gateway health before starting and saves the raw JMeter
+results plus an HTML dashboard under a unique `performance/results/` directory.
+Open that run's `html-report/index.html` to review throughput, response times,
+and errors. Use lower thread counts for a local baseline and increase gradually;
+do not point this demo load plan at a production service.
 
 ## License
 

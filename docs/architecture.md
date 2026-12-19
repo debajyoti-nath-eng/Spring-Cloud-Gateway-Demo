@@ -114,9 +114,23 @@ The gateway tests check configured destination URLs and ensure route predicates
 do not overlap. The service tests check list, lookup, and not-found behavior
 using MockMvc without starting a network server.
 
+Cucumber with REST Assured also tests the items and orders APIs over HTTP. Each
+suite starts its Spring Boot service on a random local port and covers list,
+lookup, and not-found responses.
+
 The test stack uses JUnit Jupiter and Mockito through Spring Boot's test
 starter. A JUnit 4 PowerMock test in `items-service` exercises
 delegation to the static Spring Boot startup method; PowerMock does not support
 JUnit Jupiter, so that one test runs through the JUnit Vintage engine. Prefer
 Mockito for new tests. Run `mvn verify` to write JaCoCo HTML/XML reports to
 `<module>/target/site/jacoco/`.
+
+## Performance testing
+
+`performance/api-performance.jmx` is an Apache JMeter plan for the four GET
+routes exposed by the gateway. It uses JMeter properties for the gateway host
+and port, thread count, ramp-up period, and duration. The PowerShell runner
+checks `/actuator/health`, invokes JMeter in non-GUI mode, and generates a
+timestamped `.jtl` result file and HTML dashboard in `performance/results/`.
+The items service, orders service, and gateway must be running before the plan
+is started; this test targets a local demo deployment, not production.
