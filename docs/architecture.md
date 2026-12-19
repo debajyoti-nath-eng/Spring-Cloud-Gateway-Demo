@@ -6,6 +6,12 @@ This repository is a small, three-process Spring Boot example. The Maven root
 aggregates the applications and manages shared dependency versions; each
 application is built and started as its own module.
 
+| Component | Framework | Port |
+| --- | --- | --- |
+| Gateway | Spring Boot 3.5.7 with Spring Cloud Gateway 2025.0.3 WebFlux | `8080` |
+| Items service | Spring Boot 3.5.7 with Spring MVC | `8282` |
+| Orders service | Spring Boot 3.5.7 with Spring MVC | `8283` |
+
 ```text
                          GET /api/items[/...]
 Client ── HTTP ──> Gateway (:8080) ─────────────> Items service (:8282)
@@ -16,6 +22,11 @@ Client ── HTTP ──> Gateway (:8080) ────────────�
 The gateway is the public entry point in the example. Both services can also be
 called directly on their own ports. No discovery server, database, or
 service-to-service call is configured.
+
+All applications require Java 21. Maven 3.6 or newer is required for the reactor
+build. The gateway and services are independent processes: a route can be
+unavailable if its downstream process is not running, and the gateway does not
+implement load balancing or automatic service discovery.
 
 ## Application responsibilities
 
@@ -55,6 +66,17 @@ The downstream base URLs can be changed without editing the route configuration:
 
 The service ports and application names are set in each service's
 `application.yml`.
+
+## Startup and runtime boundaries
+
+Start the items service and orders service before exercising the gateway routes:
+
+1. `items-service` binds to `8282` and registers `items-service` as its application name.
+2. `orders-service` binds to `8283` and registers `orders-service` as its application name.
+3. `gateway` binds to `8080`, loads two static route definitions, and forwards matching paths.
+
+The gateway exposes only the `health` actuator endpoint. It does not expose
+routes or environment information through actuator endpoints.
 
 ## REST API behavior
 

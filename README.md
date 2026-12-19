@@ -11,6 +11,14 @@ request flow, configuration, and current demo limitations.
 - Spring Boot 3.5.7
 - Spring Cloud 2025.0.3
 - Maven 3.6 or newer
+- Spring MVC for the two downstream REST services
+- Spring Cloud Gateway WebFlux for the gateway
+
+## Prerequisites
+
+- JDK 21 and `JAVA_HOME` configured
+- Maven 3.6 or newer
+- The `8282`, `8283`, and `8080` ports available
 
 ## Run
 
@@ -54,6 +62,13 @@ curl http://localhost:8080/api/orders/1001
 
 Unknown item and order IDs return `404 Not Found`.
 
+The downstream services do not currently expose health endpoints or service
+discovery metadata. Use the gateway health endpoint for the gateway process:
+
+```shell
+curl http://localhost:8080/actuator/health
+```
+
 ## Project layout
 
 | Module | Responsibility |
@@ -70,6 +85,9 @@ manages shared versions and aggregates the modules.
 ```shell
 mvn test
 ```
+
+The gateway tests verify route destinations and path predicates. The items and
+orders tests verify list, lookup, and not-found behavior with Spring MockMvc.
 
 ## License
 
