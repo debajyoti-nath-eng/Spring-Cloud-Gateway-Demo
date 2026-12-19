@@ -113,3 +113,10 @@ mvn test
 The gateway tests check configured destination URLs and ensure route predicates
 do not overlap. The service tests check list, lookup, and not-found behavior
 using MockMvc without starting a network server.
+
+The test stack uses JUnit Jupiter and Mockito through Spring Boot's test
+starter. A JUnit 4 PowerMock test in `items-service` exercises
+delegation to the static Spring Boot startup method; PowerMock does not support
+JUnit Jupiter, so that one test runs through the JUnit Vintage engine. Prefer
+Mockito for new tests. Run `mvn verify` to write JaCoCo HTML/XML reports to
+`<module>/target/site/jacoco/`.

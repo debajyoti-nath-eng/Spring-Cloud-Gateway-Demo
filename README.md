@@ -88,6 +88,13 @@ mvn test
 
 The gateway tests verify route destinations and path predicates. The items and
 orders tests verify list, lookup, and not-found behavior with Spring MockMvc.
+The test suite also demonstrates Mockito static mocking and PowerMock's JUnit 4
+runner for application startup delegation. PowerMock is used only in the items
+service test; new tests should prefer Mockito.
+
+Run `mvn verify` to execute tests and generate JaCoCo coverage reports under
+each module's `target/site/jacoco/` directory. Open
+`target/site/jacoco/index.html` in a module directory to view its report.
 
 ## License
 
